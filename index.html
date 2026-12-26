@@ -10,6 +10,8 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mobile-fixes.css">
+  <link rel="stylesheet" href="workspace.css?v=1">
 
   <meta property="og:title" content="RepurposerHub — One idea. Five platform-ready posts.">
   <meta property="og:description" content="A free, privacy-first social content repurposing workspace for creators and small teams.">
@@ -31,7 +33,7 @@
   }
   </script>
 </head>
-<body>
+<body class="workspace-page">
   <a class="skip-link" href="#workspace">Skip to workspace</a>
 
   <header class="site-nav">
@@ -50,63 +52,71 @@
   </header>
 
   <main>
-    <section class="hero">
-      <div class="hero-glow hero-glow--one"></div>
-      <div class="hero-glow hero-glow--two"></div>
+    <section class="hero workspace-intro" aria-labelledby="intro-title">
       <div class="hero-copy">
-        <span class="eyebrow">FREE · PRIVATE · NO SIGN-UP</span>
-        <h1>One idea.<br><span>Five native posts.</span></h1>
-        <p>Stop rewriting the same message for every platform. Shape one draft into ready-to-edit content for X, LinkedIn, Instagram, Facebook and WhatsApp.</p>
-        <div class="hero-actions">
-          <a class="button button--primary" href="#workspace">Start repurposing</a>
-          <button class="button button--secondary" id="hero-sample" type="button">See an example</button>
-        </div>
-        <div class="trust-row" aria-label="Product benefits">
-          <span>✓ Runs in your browser</span>
-          <span>✓ Your draft stays on your device</span>
-          <span>✓ Export everything in one click</span>
+        <span class="eyebrow">Free content studio · No sign-up</span>
+        <h1 id="intro-title">One idea. <span>Five posts.</span></h1>
+        <p>Turn a note, article or transcript into five editable drafts.</p>
+        <div class="intro-actions">
+          <span class="privacy-chip"><span aria-hidden="true">●</span> Private on this device</span>
+          <button class="text-button example-link" id="hero-sample" type="button">Try example <span aria-hidden="true">↗</span></button>
         </div>
       </div>
-
-      <div class="hero-preview" aria-label="Example transformation">
-        <div class="preview-window">
-          <div class="preview-topbar">
-            <span></span><span></span><span></span>
-            <small>Live preview</small>
-          </div>
-          <div class="preview-input">
-            <span class="preview-label">YOUR IDEA</span>
-            <p>Most creators do not need more ideas. They need a better system for using the ideas they already have.</p>
-          </div>
-          <div class="preview-arrow" aria-hidden="true">↓</div>
-          <div class="preview-output">
-            <span class="platform-pill platform-pill--linkedin">in</span>
-            <div>
-              <strong>You probably do not have an idea problem.</strong>
-              <p>You have a distribution problem. One strong insight can become a week of useful content...</p>
-            </div>
-          </div>
+      <div class="platform-overview" aria-label="Available platforms">
+        <div class="overview-head"><span>One source</span><span class="overview-line"></span><strong>5 drafts</strong></div>
+        <div class="overview-platforms">
+          <span><b class="overview-icon x-icon" aria-hidden="true">𝕏</b>X</span>
+          <span><b class="overview-icon li-icon" aria-hidden="true">in</b>LinkedIn</span>
+          <span><b class="overview-icon ig-icon" aria-hidden="true">◎</b>Instagram</span>
+          <span><b class="overview-icon fb-icon" aria-hidden="true">f</b>Facebook</span>
+          <span><b class="overview-icon wa-icon" aria-hidden="true">◉</b>WhatsApp</span>
         </div>
       </div>
     </section>
 
     <section class="workspace-section" id="workspace">
-      <div class="section-heading">
-        <span class="eyebrow">CONTENT WORKSPACE</span>
+      <div class="workspace-heading">
         <h2>Build your content pack</h2>
-        <p>Choose how the posts should sound, paste your source content and generate platform-specific drafts.</p>
+        <span>Paste · Tailor · Generate</span>
       </div>
 
       <div class="workspace">
-        <aside class="settings-panel" aria-label="Generation settings">
+        <section class="composer-panel">
           <div class="panel-title">
             <div>
               <span class="step-number">1</span>
-              <h3>Set the direction</h3>
+              <h3>Your source</h3>
+            </div>
+            <div class="inline-actions">
+              <button class="text-button" id="load-sample" type="button">Use sample</button>
+              <button class="text-button text-button--muted" id="clear-input" type="button">Clear</button>
+            </div>
+          </div>
+
+          <p class="panel-description">Paste or type your original content.</p>
+          <label class="sr-only" for="main-input">Source content</label>
+          <textarea id="main-input" maxlength="12000" placeholder="Paste an article, transcript, announcement or rough idea. Include the key details and what readers should do next."></textarea>
+
+          <div class="composer-footer">
+            <div class="input-stats" aria-live="polite">
+              <span><strong id="word-count">0</strong> words</span>
+              <span><strong id="char-count">0</strong> characters</span>
+              <span><strong id="read-time">0</strong> min read</span>
+            </div>
+            <span class="draft-status" id="draft-status">Saved on this device</span>
+          </div>
+
+        </section>
+        <aside class="settings-panel" aria-label="Generation settings">
+          <div class="panel-title">
+            <div>
+              <span class="step-number">2</span>
+              <h3>Tailor your posts</h3>
             </div>
             <button class="text-button" id="reset-settings" type="button">Reset</button>
           </div>
 
+          <div class="core-settings">
           <label class="field">
             <span>Content goal</span>
             <select id="goal">
@@ -129,6 +139,11 @@
             </select>
           </label>
 
+          </div>
+          <details class="advanced-settings">
+            <summary>More settings <span id="settings-summary">Medium · Light emoji · Hashtags on</span></summary>
+            <div class="advanced-content">
+              <p class="settings-hint">Fine-tune your audience, call to action, length and emojis.</p>
           <label class="field">
             <span>Audience <small>optional</small></span>
             <input id="audience" type="text" maxlength="80" placeholder="e.g. freelance designers">
@@ -165,48 +180,32 @@
             <input id="hashtags" type="checkbox" checked>
             <i aria-hidden="true"></i>
           </label>
+            </div>
+          </details>
         </aside>
 
-        <section class="composer-panel">
-          <div class="panel-title">
-            <div>
-              <span class="step-number">2</span>
-              <h3>Add your source content</h3>
-            </div>
-            <div class="inline-actions">
-              <button class="text-button" id="load-sample" type="button">Use sample</button>
-              <button class="text-button text-button--muted" id="clear-input" type="button">Clear</button>
-            </div>
+        <div class="workspace-actions">
+          <div class="action-context">
+            <strong>Ready when you are</strong>
+            <span>Five editable posts from your source.</span>
           </div>
-
-          <label class="sr-only" for="main-input">Source content</label>
-          <textarea id="main-input" maxlength="12000" placeholder="Paste a blog post, transcript, announcement, rough note or idea here...
-
-Tip: include the key message, useful details and the action you want readers to take."></textarea>
-
-          <div class="composer-footer">
-            <div class="input-stats" aria-live="polite">
-              <span><strong id="word-count">0</strong> words</span>
-              <span><strong id="char-count">0</strong> characters</span>
-              <span><strong id="read-time">0</strong> min read</span>
-            </div>
-            <span class="draft-status" id="draft-status">Saved on this device</span>
-          </div>
-
+          <div class="action-main">
           <button class="generate-button" id="generate" type="button">
             <span class="generate-icon" aria-hidden="true">✦</span>
-            <span>Generate content pack</span>
+            <span>Generate five drafts</span>
             <kbd>Ctrl ↵</kbd>
           </button>
           <p class="privacy-line">Your draft is processed locally in this browser. It is not uploaded to our servers.</p>
-        </section>
+          </div>
+        </div>
       </div>
 
       <section class="results" id="results" hidden aria-live="polite">
         <div class="results-heading">
           <div>
-            <span class="eyebrow">YOUR CONTENT PACK</span>
-            <h2>Five drafts, ready to refine</h2>
+            <span class="eyebrow">3 · Your content pack</span>
+            <h2>Review and refine</h2>
+            <p class="results-description">Choose a platform, edit the draft and copy it when you’re ready.</p>
           </div>
           <div class="results-actions">
             <button class="button button--secondary button--small" id="new-variation" type="button">New variation</button>
@@ -215,14 +214,14 @@ Tip: include the key message, useful details and the action you want readers to 
         </div>
 
         <div class="platform-tabs" role="tablist" aria-label="Generated platform content">
-          <button class="platform-tab is-active" type="button" role="tab" aria-selected="true" data-platform="twitter">X / Twitter</button>
-          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="linkedin">LinkedIn</button>
-          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="instagram">Instagram</button>
-          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="facebook">Facebook</button>
-          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="whatsapp">WhatsApp</button>
+          <button class="platform-tab is-active" type="button" role="tab" id="tab-twitter" aria-controls="output-panel" aria-selected="true" tabindex="0" data-platform="twitter">X / Twitter</button>
+          <button class="platform-tab" type="button" role="tab" id="tab-linkedin" aria-controls="output-panel" aria-selected="false" tabindex="-1" data-platform="linkedin">LinkedIn</button>
+          <button class="platform-tab" type="button" role="tab" id="tab-instagram" aria-controls="output-panel" aria-selected="false" tabindex="-1" data-platform="instagram">Instagram</button>
+          <button class="platform-tab" type="button" role="tab" id="tab-facebook" aria-controls="output-panel" aria-selected="false" tabindex="-1" data-platform="facebook">Facebook</button>
+          <button class="platform-tab" type="button" role="tab" id="tab-whatsapp" aria-controls="output-panel" aria-selected="false" tabindex="-1" data-platform="whatsapp">WhatsApp</button>
         </div>
 
-        <div class="output-shell">
+        <div class="output-shell" id="output-panel" role="tabpanel" aria-labelledby="tab-twitter">
           <div class="output-toolbar">
             <div class="output-platform">
               <span class="output-icon" id="output-icon" aria-hidden="true">𝕏</span>
@@ -241,6 +240,7 @@ Tip: include the key message, useful details and the action you want readers to 
           <div class="edit-note">You can edit the generated draft before copying it.</div>
         </div>
 
+        <div class="draft-overview-heading"><h3>Other drafts</h3><p>Open a preview to edit or copy it.</p></div>
         <div class="all-output-grid" id="all-output-grid"></div>
       </section>
     </section>
@@ -364,6 +364,6 @@ Tip: include the key message, useful details and the action you want readers to 
   </div>
 
   <script src="config.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
