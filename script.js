@@ -25,7 +25,7 @@ Repurposing should keep the meaning consistent while changing the hook, structur
     facebook: ["Facebook post", "Warm, contextual and community-friendly", "f"],
     whatsapp: ["WhatsApp update", "Direct, personal and easy to forward", "◉"]
   };
-  const state = { length: "medium", emoji: "light", variation: 0, active: "twitter", outputs: {} };
+  const state = { length: "medium", emoji: "light", variation: 0, active: "twitter", outputs: {}, generatedOutputs: {} };
   const el = {
     input: $("#main-input"), goal: $("#goal"), tone: $("#tone"), audience: $("#audience"),
     cta: $("#cta"), hashtags: $("#hashtags"), results: $("#results"),
@@ -204,15 +204,26 @@ Repurposing should keep the meaning consistent while changing the hook, structur
     return true;
   }
 
-  function generate(scroll = true) {
-    if (!valid()) return;
-    state.outputs = build(el.input.value, settings(), state.variation);
+  function generate(scroll = true, variation = state.variation) {
+    if (!valid()) return false;
+    const next = build(el.input.value, settings(), variation);
+    const replacesEdits = Object.keys(META).some(platform =>
+      state.outputs[platform] !== state.generatedOutputs[platform] &&
+      state.outputs[platform] !== next[platform]
+    );
+    if (replacesEdits && !window.confirm("Generating new drafts will replace your edited posts. Continue?")) {
+      return false;
+    }
+    state.variation = variation;
+    state.outputs = next;
+    state.generatedOutputs = { ...next };
     el.results.hidden = false;
     render();
     renderCards();
     saveSettings();
     track("generate_content_pack", { goal: el.goal.value, tone: el.tone.value, length: state.length });
     if (scroll) el.results.scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
   }
 
   function render() {
@@ -385,7 +396,7 @@ Repurposing should keep the meaning consistent while changing the hook, structur
       el.status.textContent = "Saving…";
       saveDraft();
     });
-    $("#generate").addEventListener("click", () => { state.variation = 0; generate(); });
+    $("#generate").addEventListener("click", () => generate(true, 0));
     $("#load-sample").addEventListener("click", () => {
       el.input.value = SAMPLE; updateStats(); saveDraft(); state.variation = 0; toast("Sample loaded."); el.input.focus();
     });
@@ -421,7 +432,7 @@ Repurposing should keep the meaning consistent while changing the hook, structur
     });
     $("#copy-output").addEventListener("click", () => copy(el.editor.value));
     $("#new-variation").addEventListener("click", () => {
-      state.variation += 1; generate(false); toast(`Variation ${state.variation + 1} generated.`);
+      if (generate(false, state.variation + 1)) toast(`Variation ${state.variation + 1} generated.`);
     });
     $("#download-all").addEventListener("click", download);
     el.theme.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
@@ -430,7 +441,7 @@ Repurposing should keep the meaning consistent while changing the hook, structur
     $("#manage-consent").addEventListener("click", () => el.consent.classList.add("is-visible"));
     document.addEventListener("keydown", event => {
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
-        event.preventDefault(); state.variation = 0; generate();
+        event.preventDefault(); generate(true, 0);
       }
     });
   }
