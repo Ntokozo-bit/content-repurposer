@@ -239,7 +239,9 @@ Repurposing should keep the meaning consistent while changing the hook, structur
       const active = tab.dataset.platform === platform;
       tab.classList.toggle("is-active", active);
       tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
     });
+    $("#output-panel")?.setAttribute("aria-labelledby", `tab-${platform}`);
   }
 
   function renderCards() {
@@ -259,6 +261,7 @@ Repurposing should keep the meaning consistent while changing the hook, structur
         state.active = platform;
         render();
         renderCards();
+        $$(".platform-tab").find(tab => tab.dataset.platform === platform)?.focus({ preventScroll: true });
         el.results.scrollIntoView({ behavior: "smooth", block: "start" });
       });
       const preview = document.createElement("p");
@@ -281,13 +284,26 @@ Repurposing should keep the meaning consistent while changing the hook, structur
     el.status.textContent = set(STORE.draft, el.input.value) ? "Saved on this device" : "Could not save locally";
   }, 350);
 
+  function updateSettingsSummary() {
+    const options = settings();
+    const length = { short: "Short", medium: "Medium", long: "Long" }[options.length] || "Medium";
+    const emoji = { none: "No emoji", light: "Light emoji", more: "More emoji" }[options.emoji] || "Light emoji";
+    const extras = [options.audience ? "Audience" : "", options.cta ? "CTA" : ""].filter(Boolean);
+    const summary = $("#settings-summary");
+    if (!summary) return;
+    summary.textContent = [length, emoji, options.hashtags ? "Hashtags on" : "Hashtags off", ...extras].join(" · ");
+  }
+
   function saveSettings() {
     set(STORE.settings, JSON.stringify(settings()));
+    updateSettingsSummary();
   }
 
   function syncSegments() {
     $$("[data-setting]").forEach(button => {
-      button.classList.toggle("is-active", state[button.dataset.setting] === button.dataset.value);
+      const active = state[button.dataset.setting] === button.dataset.value;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
     });
   }
 
@@ -304,6 +320,7 @@ Repurposing should keep the meaning consistent while changing the hook, structur
       if (saved.emoji) state.emoji = saved.emoji;
     } catch {}
     syncSegments();
+    updateSettingsSummary();
     updateStats();
   }
 
@@ -425,6 +442,20 @@ Repurposing should keep the meaning consistent while changing the hook, structur
       state.active = tab.dataset.platform;
       render(); renderCards();
     }));
+    $(".platform-tabs").addEventListener("keydown", event => {
+      const tabs = $$(".platform-tab");
+      const index = tabs.indexOf(event.target);
+      if (index < 0) return;
+      let next;
+      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") next = (index + tabs.length - 1) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      tabs[next].click();
+      tabs[next].focus();
+    });
     el.editor.addEventListener("input", () => {
       state.outputs[state.active] = el.editor.value;
       el.count.textContent = `${el.editor.value.length.toLocaleString()} characters`;
