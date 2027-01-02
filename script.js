@@ -207,13 +207,21 @@ Repurposing should keep the meaning consistent while changing the hook, structur
   function generate(scroll = true, variation = state.variation) {
     if (!valid()) return false;
     const next = build(el.input.value, settings(), variation);
-    const replacesEdits = Object.keys(META).some(platform =>
+    if (wouldReplaceEdits(next) && !window.confirm("Generating new drafts will replace your edited posts. Continue?")) {
+      return false;
+    }
+    applyGenerated(next, variation, scroll);
+    return true;
+  }
+
+  function wouldReplaceEdits(next) {
+    return Object.keys(META).some(platform =>
       state.outputs[platform] !== state.generatedOutputs[platform] &&
       state.outputs[platform] !== next[platform]
     );
-    if (replacesEdits && !window.confirm("Generating new drafts will replace your edited posts. Continue?")) {
-      return false;
-    }
+  }
+
+  function applyGenerated(next, variation, scroll) {
     state.variation = variation;
     state.outputs = next;
     state.generatedOutputs = { ...next };
@@ -223,6 +231,32 @@ Repurposing should keep the meaning consistent while changing the hook, structur
     saveSettings();
     track("generate_content_pack", { goal: el.goal.value, tone: el.tone.value, length: state.length });
     if (scroll) el.results.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function loadSample(generateExample) {
+    const replacesSource = el.input.value.trim() !== "" && el.input.value !== SAMPLE;
+    const next = generateExample ? build(SAMPLE, settings(), 0) : null;
+    const replacesEdits = next && wouldReplaceEdits(next);
+    const message = replacesSource && replacesEdits
+      ? "Loading the example will replace your source draft and edited posts. Continue?"
+      : replacesSource
+        ? "Loading the sample will replace your source draft. Continue?"
+        : replacesEdits
+          ? "Generating the example will replace your edited posts. Continue?"
+          : null;
+    if (message && !window.confirm(message)) return false;
+
+    el.input.value = SAMPLE;
+    updateStats();
+    persistDraft();
+    if (next) {
+      applyGenerated(next, 0, false);
+      $("#workspace").scrollIntoView({ behavior: "smooth" });
+    } else {
+      state.variation = 0;
+      toast("Sample loaded.");
+      el.input.focus();
+    }
     return true;
   }
 
@@ -280,9 +314,11 @@ Repurposing should keep the meaning consistent while changing the hook, structur
     el.read.textContent = words ? Math.max(1, Math.ceil(words / 200)) : 0;
   }
 
-  const saveDraft = debounce(() => {
+  function persistDraft() {
     el.status.textContent = set(STORE.draft, el.input.value) ? "Saved on this device" : "Could not save locally";
-  }, 350);
+  }
+
+  const saveDraft = debounce(persistDraft, 350);
 
   function updateSettingsSummary() {
     const options = settings();
@@ -414,14 +450,8 @@ Repurposing should keep the meaning consistent while changing the hook, structur
       saveDraft();
     });
     $("#generate").addEventListener("click", () => generate(true, 0));
-    $("#load-sample").addEventListener("click", () => {
-      el.input.value = SAMPLE; updateStats(); saveDraft(); state.variation = 0; toast("Sample loaded."); el.input.focus();
-    });
-    $("#hero-sample").addEventListener("click", () => {
-      el.input.value = SAMPLE; updateStats(); saveDraft();
-      $("#workspace").scrollIntoView({ behavior: "smooth" });
-      setTimeout(() => generate(false), 400);
-    });
+    $("#load-sample").addEventListener("click", () => loadSample(false));
+    $("#hero-sample").addEventListener("click", () => loadSample(true));
     $("#clear-input").addEventListener("click", () => {
       el.input.value = ""; updateStats(); saveDraft(); el.results.hidden = true; el.input.focus();
     });
